@@ -5,8 +5,8 @@ import { CATEGORIES, COLLECTIONS } from "./lib/site";
 const nextConfig: NextConfig = {
   async redirects() {
     return [
-      { source: "/products/:slug", destination: "/proizvod/:slug", permanent: true },
-      { source: "/collections/:c/products/:slug", destination: "/proizvod/:slug", permanent: true },
+      // /products/:slug obrađuje app/products/[slug]/route.ts (čuva fbclid/utm iz reklama)
+      { source: "/collections/:c/products/:slug", destination: "/products/:slug", permanent: true },
       ...[...CATEGORIES, ...COLLECTIONS]
         .filter((c) => c.shopify)
         .map((c) => ({ source: `/collections/${c.shopify}`, destination: `/kategorija/${c.slug}`, permanent: true })),

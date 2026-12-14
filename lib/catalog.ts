@@ -89,3 +89,14 @@ export const getCatalog = unstable_cache(async () => enrich(await load()), ["cat
 export async function getProductBySlug(slug: string) {
   return (await getCatalog()).find((p) => p.slug === slug) ?? null;
 }
+
+/** Nova adresa za stari Shopify handle: model razdvojen po bojama vodi na stranicu modela. */
+export function legacyTarget(catalog: Product[], handle: string): string | null {
+  const direct = catalog.find((x) => x.slug === handle);
+  if (direct) return `/proizvod/${direct.slug}`;
+  const old = catalog.filter((x) => x.oldSlug === handle);
+  const moved = old.find((x) => x.inStock) ?? old[0];
+  if (!moved) return null;
+  const group = moved.groupKey && catalog.filter((x) => x.groupKey === moved.groupKey).length > 1 ? moved.groupKey : null;
+  return group ? `/model/${group}` : `/proizvod/${moved.slug}`;
+}
