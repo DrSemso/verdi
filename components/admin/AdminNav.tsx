@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
+import PushToggle from "./PushToggle";
 
 const ITEMS = [
   { href: "/admin", label: "Pregled" },
@@ -43,6 +44,7 @@ export default function AdminNav({ email, newOrders }: { email: string; newOrder
           <Link href="/" target="_blank">
             Otvori prodavnicu ↗
           </Link>
+          <PushToggle email={email} />
           <p>{email}</p>
           <form action="/admin/odjava" method="post">
             <button>Odjava</button>

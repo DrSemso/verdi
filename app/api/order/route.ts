@@ -5,6 +5,7 @@ import { createSupabasePublic, hasSupabase } from "@/lib/supabase";
 import { SITE } from "@/lib/site";
 import { rsd } from "@/lib/format";
 import { sendCapiPurchase } from "@/lib/capi";
+import { notifyAdmins } from "@/lib/push";
 import { adminEmails, dbRpc, esc, hasDb, hasMail, sendMail } from "@/lib/server";
 
 type Body = {
@@ -121,6 +122,13 @@ export async function POST(req: Request) {
   }
 
   await sendCapiPurchase({ req, number, customer, items, total, fb: body.fb });
+
+  const pcs = items.reduce((s, i) => s + i.qty, 0);
+  await notifyAdmins({
+    title: `Nova porudžbina · ${rsd(total)}`,
+    body: `${customer.name}, ${customer.city} · ${pcs} kom · ${items.map((i) => `${i.name} ${i.size}`).join(", ").slice(0, 120)}`,
+    url: "/admin/porudzbine",
+  });
 
   return NextResponse.json({ number, total });
 }

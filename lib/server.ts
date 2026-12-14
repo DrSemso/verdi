@@ -10,7 +10,7 @@ const RESEND_KEY = process.env.RESEND_API_KEY || process.env.resend_api_key || "
 export const hasMail = !!RESEND_KEY;
 
 /** Poziva zaštićenu Supabase funkciju (radi samo sa serverskim tajnim ključem). */
-export async function dbRpc(fn: string, args: Record<string, unknown>) {
+export async function dbRpc(fn: string, args: Record<string, unknown>): Promise<Response> {
   if (!hasDb) throw new Error("db-not-configured");
   const r = await fetch(`${SB_URL}/rest/v1/rpc/${fn}`, {
     method: "POST",
@@ -19,6 +19,7 @@ export async function dbRpc(fn: string, args: Record<string, unknown>) {
     cache: "no-store",
   });
   if (!r.ok) throw new Error(`db ${r.status}: ${await r.text()}`);
+  return r;
 }
 
 export function adminEmails() {

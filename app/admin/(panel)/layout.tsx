@@ -2,7 +2,12 @@ import type { Metadata } from "next";
 import { requireAdmin } from "@/lib/admin";
 import AdminNav from "@/components/admin/AdminNav";
 
-export const metadata: Metadata = { title: "Admin", robots: { index: false } };
+export const metadata: Metadata = {
+  title: "Admin",
+  robots: { index: false },
+  manifest: "/admin-app/manifest.webmanifest",
+  appleWebApp: { capable: true, title: "Verdi admin", statusBarStyle: "black-translucent" },
+};
 export const dynamic = "force-dynamic";
 
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {
