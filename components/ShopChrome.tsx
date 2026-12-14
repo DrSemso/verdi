@@ -6,10 +6,12 @@ import { Footer } from "./Sections";
 export default function ShopChrome({ children }: { children: React.ReactNode }) {
   return (
     <CartProvider>
-      <Header />
-      <main>{children}</main>
-      <Footer />
-      <CartDrawer />
+      <div className="shop-body">
+        <Header />
+        <main>{children}</main>
+        <Footer />
+        <CartDrawer />
+      </div>
     </CartProvider>
   );
 }

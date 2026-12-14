@@ -55,7 +55,13 @@ export function fromRow(r: Row): Product {
 const COLS = "id,slug,name,category,color,group_key,price,regular_price,images,description,size_matrix,badge,featured,rank,created_at,variants(size,stock,position)";
 
 async function load(): Promise<Product[]> {
-  if (!hasSupabase) return [];
+  if (!hasSupabase) {
+    // Samo za lokalni razvoj: probni katalog iz JSON fajla (nikad u produkciji).
+    const fx = process.env.NODE_ENV !== "production" || process.env.CATALOG_FIXTURE_ALLOW ? process.env.CATALOG_FIXTURE : undefined;
+    if (!fx) return [];
+    const { readFile } = await import("node:fs/promises");
+    return (JSON.parse(await readFile(fx, "utf8")) as Row[]).map(fromRow);
+  }
   const sb = createSupabasePublic();
   const out: Row[] = [];
   for (let from = 0; ; from += 1000) {
