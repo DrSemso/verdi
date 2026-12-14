@@ -478,7 +478,7 @@ section.sec { padding: 64px 0; }
 .shop-body .usp-item b { font-weight: 600; font-size: 12px; letter-spacing: .14em; }
 
 /* Kategorije: uspravne fotografije, tekst ispod */
-.shop-body .tiles { grid-template-columns: repeat(4, 1fr); gap: 28px 18px; }
+.shop-body .tiles { grid-template-columns: repeat(2, 1fr); gap: 28px 18px; max-width: 980px; margin-inline: auto; }
 .shop-body .tile { aspect-ratio: auto; background: none; overflow: visible; display: block; }
 .shop-body .tile img { aspect-ratio: 3 / 4; height: auto; background: var(--cream); }
 .shop-body .tile:hover img { transform: none; opacity: .88; }

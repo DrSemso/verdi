@@ -27,27 +27,6 @@ export type Category = {
 
 export const CATEGORIES: Category[] = [
   {
-    slug: "komplet-trenerke",
-    name: "Komplet trenerke",
-    title: "Muške komplet trenerke",
-    description: "Gornji i donji deo u istom tonu: udobno za svaki dan, a dovoljno uredno za grad.",
-    shopify: "muske-komplet-trenerke",
-  },
-  {
-    slug: "pantalone",
-    name: "Pantalone",
-    title: "Muške pantalone",
-    description: "Elegantne pantalone od elastičnih materijala. Uredan kroj za posao, udobnost trenerke za ceo dan.",
-    shopify: "muske-pantalone",
-  },
-  {
-    slug: "dzeparke",
-    name: "Džeparke",
-    title: "Muške džeparke",
-    description: "Kargo pantalone sa bočnim džepovima, za ležeran i praktičan svakodnevni stil.",
-    shopify: "dzeparke",
-  },
-  {
     slug: "dzemperi",
     name: "Džemperi",
     title: "Muški džemperi",
@@ -55,39 +34,11 @@ export const CATEGORIES: Category[] = [
     shopify: "muski-dzemperi",
   },
   {
-    slug: "majice",
-    name: "Majice",
-    title: "Muške majice",
-    description: "Osnovni komadi garderobe u bojama koje se slažu sa svime.",
-    shopify: "muske-majice",
-  },
-  {
-    slug: "farmerice",
-    name: "Farmerice",
-    title: "Muške farmerice",
-    description: "Farmerice modernog kroja koje dobro sede i dugo traju.",
-    shopify: "muske-farmerice",
-  },
-  {
-    slug: "jakne",
-    name: "Prolećne jakne",
-    title: "Muške prolećne jakne",
-    description: "Lagane jakne za prelazni period, od sportskih do elegantnijih modela.",
-    shopify: "muske-prolecne-jakne",
-  },
-  {
-    slug: "kosulje",
-    name: "Košulje",
-    title: "Muške košulje",
-    description: "Košulje koje nose i odelo i farmerke, za posao i za izlazak.",
-    shopify: "muske-kosulje",
-  },
-  {
-    slug: "bermude",
-    name: "Bermude",
-    title: "Muške bermude",
-    description: "Udobne bermude za leto, grad i odmor.",
-    shopify: "bermude",
+    slug: "pantalone",
+    name: "Pantalone",
+    title: "Muške pantalone",
+    description: "Elegantne pantalone od elastičnih materijala. Uredan kroj za posao, udobnost trenerke za ceo dan.",
+    shopify: "muske-pantalone",
   },
 ];
 
