@@ -1,7 +1,7 @@
 import "server-only";
 
-const SB_URL = process.env.SUPABASE_URL;
-const SB_KEY = process.env.SUPABASE_ANON_KEY;
+const SB_URL = process.env.SUPABASE_URL || process.env.NEXT_PUBLIC_SUPABASE_URL;
+const SB_KEY = process.env.SUPABASE_ANON_KEY || process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
 const SECRET = process.env.SERVER_SECRET;
 
 export const hasDb = !!(SB_URL && SB_KEY && SECRET);
