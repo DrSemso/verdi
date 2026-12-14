@@ -7,7 +7,7 @@ import { Faq, NewsletterSection, ProductGrid, UspStrip } from "@/components/Sect
 
 export const revalidate = 600;
 
-const HERO = process.env.NEXT_PUBLIC_HERO_IMAGE || "/brand/hero.webp";
+const HERO = process.env.NEXT_PUBLIC_HERO_IMAGE || "/brand/hero-polo.webp";
 
 export default async function Home() {
   const all = await getCatalog();
