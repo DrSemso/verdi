@@ -35,7 +35,7 @@ export default async function Home() {
             Bez kompromisa.
           </h1>
           <p className="hero-sub">Udobnost sportskog stila i elegancija svakodnevnog izdanja.</p>
-          <Link href="/kategorija/novo" className="btn btn-light">
+          <Link href="/kategorija/sve" className="btn btn-light">
             Vidi kolekciju →
           </Link>
         </div>
