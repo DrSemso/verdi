@@ -10,6 +10,8 @@ export type Product = {
   color: string | null;
   colorHex: string | null;
   groupKey: string | null;
+  /** stari Shopify handle (za preusmerenja sa /products/...) */
+  oldSlug?: string | null;
   price: number;
   regularPrice: number | null;
   images: string[];

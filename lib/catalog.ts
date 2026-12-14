@@ -13,6 +13,7 @@ type Row = {
   category: string;
   color: string | null;
   group_key: string | null;
+  old_slug?: string | null;
   price: number;
   regular_price: number | null;
   images: string[];
@@ -37,6 +38,7 @@ export function fromRow(r: Row): Product {
     color: r.color,
     colorHex: colorHex(r.color),
     groupKey: r.group_key,
+    oldSlug: r.old_slug ?? null,
     price: r.price,
     regularPrice: r.regular_price && r.regular_price > r.price ? r.regular_price : null,
     images: r.images?.length ? r.images : ["/brand/placeholder.svg"],
@@ -52,7 +54,7 @@ export function fromRow(r: Row): Product {
   };
 }
 
-const COLS = "id,slug,name,category,color,group_key,price,regular_price,images,description,size_matrix,badge,featured,rank,created_at,variants(size,stock,position)";
+const COLS = "id,slug,name,category,color,group_key,old_slug,price,regular_price,images,description,size_matrix,badge,featured,rank,created_at,variants(size,stock,position)";
 
 async function load(): Promise<Product[]> {
   if (!hasSupabase) {
@@ -82,7 +84,7 @@ function enrich(list: Product[]) {
 }
 
 /** Ceo aktivni katalog, keširan; admin ga osvežava preko revalidateTag. */
-export const getCatalog = unstable_cache(async () => enrich(await load()), ["catalog-v1"], { tags: [CATALOG_TAG], revalidate: 600 });
+export const getCatalog = unstable_cache(async () => enrich(await load()), ["catalog-v2"], { tags: [CATALOG_TAG], revalidate: 600 });
 
 export async function getProductBySlug(slug: string) {
   return (await getCatalog()).find((p) => p.slug === slug) ?? null;

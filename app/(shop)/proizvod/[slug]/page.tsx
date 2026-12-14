@@ -11,7 +11,7 @@ import { TrackView } from "@/components/MetaPixel";
 import { Faq, ProductGrid, UspStrip } from "@/components/Sections";
 import { IconMail, IconPhone } from "@/components/Icons";
 
-type Props = { params: Promise<{ slug: string }> };
+type Props = { params: Promise<{ slug: string }>; searchParams: Promise<Record<string, string | string[] | undefined>> };
 
 export const revalidate = 600;
 
@@ -31,14 +31,22 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   };
 }
 
-export default async function ProductPage({ params }: Props) {
+export default async function ProductPage({ params, searchParams }: Props) {
   const { slug } = await params;
   const catalog = await getCatalog();
   const p = catalog.find((x) => x.slug === slug);
   if (!p) {
-    // Stari Shopify linkovi (npr. model koji je razdvojen po bojama)
-    const moved = catalog.find((x) => x.slug.startsWith(`${slug}-`));
-    if (moved) permanentRedirect(`/proizvod/${moved.slug}`);
+    // Stari Shopify linkovi (iz reklama): model razdvojen po bojama vodi na stranicu modela,
+    // a parametri (fbclid, utm) se čuvaju zbog praćenja reklama.
+    const qs = new URLSearchParams();
+    for (const [k, v] of Object.entries(await searchParams)) for (const x of [v].flat()) if (x != null) qs.append(k, x);
+    const q = qs.size ? `?${qs}` : "";
+    const old = catalog.filter((x) => x.oldSlug === slug);
+    const moved = old.find((x) => x.inStock) ?? old[0];
+    if (moved) {
+      const group = moved.groupKey && catalog.filter((x) => x.groupKey === moved.groupKey).length > 1 ? moved.groupKey : null;
+      permanentRedirect(group ? `/model/${group}${q}` : `/proizvod/${moved.slug}${q}`);
+    }
     notFound();
   }
   const cat = getCategory(p.category);
