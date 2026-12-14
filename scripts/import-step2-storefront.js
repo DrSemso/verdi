@@ -104,7 +104,10 @@
       const color = g.color ?? fromTitle.color;
       const base = g.color ? p.t : fromTitle.base;
       const vids = new Set(g.vs.map((v) => v.id));
-      let imgs = p.img.filter((i) => (ci >= 0 && i.vids.length ? i.vids.some((x) => vids.has(x)) : true));
+      // Slike bez varijante pripadaju bloku poslednje povezane slike pre njih (Shopify redosled)
+      let owner = null;
+      const own = p.img.map((i) => (i.vids.length ? (owner = i.vids) : owner));
+      let imgs = ci >= 0 ? p.img.filter((i, k) => (own[k] ?? own.find(Boolean) ?? []).some((x) => vids.has(x))) : p.img;
       if (!imgs.length) imgs = p.img;
       const price = Math.round(Number(g.vs[0].price));
       const cmp = g.vs[0].cmp ? Math.round(Number(g.vs[0].cmp)) : null;
