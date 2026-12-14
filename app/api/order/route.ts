@@ -4,11 +4,13 @@ import { CATALOG_TAG } from "@/lib/catalog";
 import { createSupabasePublic, hasSupabase } from "@/lib/supabase";
 import { SITE } from "@/lib/site";
 import { rsd } from "@/lib/format";
+import { sendCapiPurchase } from "@/lib/capi";
 import { adminEmails, dbRpc, esc, hasDb, hasMail, sendMail } from "@/lib/server";
 
 type Body = {
   customer?: Record<string, string>;
   items?: { slug: string; size?: string; qty: number }[];
+  fb?: { fbp?: string; fbc?: string; url?: string };
 };
 
 const clip = (s: unknown, n: number) => String(s ?? "").trim().slice(0, n);
@@ -118,5 +120,7 @@ export async function POST(req: Request) {
     );
   }
 
-  return NextResponse.json({ number });
+  await sendCapiPurchase({ req, number, customer, items, total, fb: body.fb });
+
+  return NextResponse.json({ number, total });
 }

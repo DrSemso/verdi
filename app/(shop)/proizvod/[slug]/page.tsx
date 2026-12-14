@@ -7,6 +7,7 @@ import { FAQ_GENERAL, SITE, phoneHref } from "@/lib/site";
 import { rsd } from "@/lib/format";
 import Gallery from "@/components/Gallery";
 import BuyBox from "@/components/BuyBox";
+import { TrackView } from "@/components/MetaPixel";
 import { Faq, ProductGrid, UspStrip } from "@/components/Sections";
 import { IconMail, IconPhone } from "@/components/Icons";
 
@@ -103,6 +104,7 @@ export default async function ProductPage({ params }: Props) {
             </div>
             {p.regularPrice ? <p className="save">Ušteda {rsd(p.regularPrice - p.price)}</p> : <p className="vat">PDV uračunat u cenu</p>}
 
+            <TrackView ids={[p.slug]} value={p.price} name={p.name} />
             <BuyBox
               slug={p.slug}
               name={p.name}

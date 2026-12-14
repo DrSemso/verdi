@@ -1,5 +1,6 @@
 "use client";
 
+import { track } from "@/lib/pixel";
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 
 export type CartLine = {
@@ -64,6 +65,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
       if (ex) return ls.map((l) => (l.key === line.key ? { ...l, ...line, qty: Math.min(l.qty + qty, cap(line)) } : l));
       return [...ls, { ...line, qty: Math.min(qty, cap(line)) }];
     });
+    track("AddToCart", { content_ids: [line.slug], content_name: line.name, value: line.price * qty, contents: [{ id: line.slug, quantity: qty, item_price: line.price }] });
     if (openDrawer) setOpen(true);
   }, []);
 

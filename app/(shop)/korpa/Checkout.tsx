@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { fbCookies, track } from "@/lib/pixel";
 import { useCart } from "@/components/CartProvider";
 import { CartItem, FreeShipBar, shippingFor } from "@/components/CartDrawer";
 import { IconCash } from "@/components/Icons";
@@ -31,6 +32,13 @@ export default function Checkout() {
   const [busy, setBusy] = useState(false);
   const [serverErr, setServerErr] = useState("");
   const shipping = shippingFor(subtotal);
+  const started = useRef(false);
+  useEffect(() => {
+    if (!ready || !lines.length || started.current) return;
+    started.current = true;
+    const t = setTimeout(() => track("InitiateCheckout", { content_ids: lines.map((l) => l.slug), num_items: lines.reduce((a, l) => a + l.qty, 0), value: subtotal }), 800);
+    return () => clearTimeout(t);
+  }, [ready, lines, subtotal]);
 
   if (!ready) return <div style={{ minHeight: 400 }} />;
 
@@ -75,10 +83,11 @@ export default function Checkout() {
       const r = await fetch("/api/order", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ customer: f, items: lines.map((l) => ({ slug: l.slug, size: l.size, qty: l.qty })) }),
+        body: JSON.stringify({ customer: f, items: lines.map((l) => ({ slug: l.slug, size: l.size, qty: l.qty })), fb: { ...fbCookies(), url: location.href } }),
       });
       const data = await r.json().catch(() => ({}));
       if (!r.ok) throw new Error(data.error || "Greška");
+      track("Purchase", { content_ids: lines.map((l) => l.slug), contents: lines.map((l) => ({ id: l.slug, quantity: l.qty, item_price: l.price })), num_items: lines.reduce((a, l) => a + l.qty, 0), value: data.total ?? subtotal }, data.number);
       clear();
       router.push(`/hvala?broj=${encodeURIComponent(data.number)}`);
     } catch (err) {

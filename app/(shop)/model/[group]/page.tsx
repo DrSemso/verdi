@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { TrackView } from "@/components/MetaPixel";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { getCatalog } from "@/lib/catalog";
@@ -60,6 +61,7 @@ export default async function ModelLanding({ params }: Props) {
 
   return (
     <div className="lp">
+      <TrackView ids={list.map((p) => p.slug)} value={list[0].price} name={lp.title} />
       <LandingBuy title={lp.title} eyebrow={lp.eyebrow} promise={lp.promise} colors={colors} trust={trust} />
 
       {colors.length > 1 && (
