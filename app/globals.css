@@ -478,7 +478,7 @@ section.sec { padding: 64px 0; }
 .shop-body .usp-item b { font-weight: 600; font-size: 12px; letter-spacing: .14em; }
 
 /* Kategorije: uspravne fotografije, tekst ispod */
-.shop-body .tiles { grid-template-columns: repeat(2, 1fr); gap: 28px 18px; max-width: 980px; margin-inline: auto; }
+.shop-body .tiles { grid-template-columns: repeat(3, 1fr); gap: 28px 18px; max-width: 1180px; margin-inline: auto; }
 .shop-body .tile { aspect-ratio: auto; background: none; overflow: visible; display: block; }
 .shop-body .tile img { aspect-ratio: 3 / 4; height: auto; background: var(--cream); }
 .shop-body .tile:hover img { transform: none; opacity: .88; }
@@ -597,7 +597,7 @@ section.sec { padding: 64px 0; }
   .lp-final h2 { font-size: 30px; }
   .shop-body .hero h1 { font-size: 44px; }
   .shop-body .announce { font-size: 10.5px; letter-spacing: .08em; }
-  .shop-body .tiles { grid-template-columns: repeat(2, 1fr); gap: 22px 12px; }
+  .shop-body .tiles { grid-template-columns: repeat(3, 1fr); gap: 18px 8px; }
   .shop-body .usp { padding: 18px 0; }
   .shop-body .usp-item { padding: 0 8px; }
   .shop-body .sec-title { font-size: 24px; }

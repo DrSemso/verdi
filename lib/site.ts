@@ -40,6 +40,13 @@ export const CATEGORIES: Category[] = [
     description: "Elegantne pantalone od elastičnih materijala. Uredan kroj za posao, udobnost trenerke za ceo dan.",
     shopify: "muske-pantalone",
   },
+  {
+    slug: "trenerke",
+    name: "Trenerke",
+    title: "Muške komplet trenerke",
+    description: "Premium komplet trenerke od pamuka: duks na rajsferšlus i donji deo, udobne za svaki dan.",
+    shopify: "muske-komplet-trenerke",
+  },
 ];
 
 /** Posebne kolekcije (računaju se iz kataloga, nisu kategorije u bazi). */
