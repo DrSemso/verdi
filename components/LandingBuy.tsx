@@ -42,7 +42,20 @@ export default function LandingBuy({ title, eyebrow, promise, colors, trust }: {
   }, [picked, chosen, colors, first]);
   const cur = items[Math.min(img, items.length - 1)];
   const ci = picked ? chosen : cur.ci;
-  const [size, setSize] = useState("");
+  const [size, setSizeRaw] = useState("");
+  const setSize = (x: string) => {
+    setSizeRaw(x);
+    try {
+      if (x) sessionStorage.setItem("verdi:size", x);
+    } catch {}
+  };
+  useEffect(() => {
+    try {
+      const last = sessionStorage.getItem("verdi:size");
+      if (last && colors[first].variants.some((x) => x.size === last && x.stock > 0)) setSizeRaw(last);
+    } catch {}
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   const [nudge, setNudge] = useState(false);
   const [nudgeColor, setNudgeColor] = useState(false);
   const [guide, setGuide] = useState(false);

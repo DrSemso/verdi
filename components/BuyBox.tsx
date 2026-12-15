@@ -23,7 +23,22 @@ type Props = {
 export default function BuyBox(p: Props) {
   const { add } = useCart();
   const only = p.variants.length === 1 ? p.variants[0].size : "";
-  const [size, setSize] = useState(only);
+  const [size, setSizeRaw] = useState(only);
+  // Izabrana veličina ostaje kad kupac pređe na drugu boju (drugu stranicu).
+  const setSize = (s: string) => {
+    setSizeRaw(s);
+    try {
+      sessionStorage.setItem("verdi:size", s);
+    } catch {}
+  };
+  useEffect(() => {
+    if (only) return;
+    try {
+      const last = sessionStorage.getItem("verdi:size");
+      if (last && p.variants.some((x) => x.size === last && x.stock > 0)) setSizeRaw(last);
+    } catch {}
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   const [nudge, setNudge] = useState(false);
   const [guide, setGuide] = useState(false);
   const [showBar, setShowBar] = useState(false);
