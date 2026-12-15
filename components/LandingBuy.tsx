@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useCart } from "./CartProvider";
 import { rsd, small } from "@/lib/format";
@@ -26,15 +26,30 @@ export default function LandingBuy({ title, eyebrow, promise, colors, trust }: {
   const { add } = useCart();
   const router = useRouter();
   const first = Math.max(0, colors.findIndex((c) => c.variants.some((v) => v.stock > 0)));
-  const [ci, setCi] = useState(first);
+  const multi = colors.length > 1;
+  // Dok kupac ne izabere boju, galerija prikazuje slike svih boja;
+  // izabrana boja prati sliku koja se gleda.
+  const [picked, setPicked] = useState(!multi);
+  const [chosen, setChosen] = useState(first);
   const [img, setImg] = useState(0);
+  const touch = useRef<number | null>(null);
+  const items = useMemo(() => {
+    if (picked) return withVideo(colors[chosen].images, colors[chosen].video).map((m) => ({ m, ci: chosen }));
+    const order = [first, ...colors.map((_, i) => i).filter((i) => i !== first)];
+    const out: { m: string; ci: number }[] = order.map((i) => ({ m: colors[i].images[0], ci: i }));
+    for (const i of order) withVideo(colors[i].images, colors[i].video).slice(1).forEach((m) => out.push({ m, ci: i }));
+    return out;
+  }, [picked, chosen, colors, first]);
+  const cur = items[Math.min(img, items.length - 1)];
+  const ci = picked ? chosen : cur.ci;
   const [size, setSize] = useState("");
   const [nudge, setNudge] = useState(false);
+  const [nudgeColor, setNudgeColor] = useState(false);
   const [guide, setGuide] = useState(false);
   const [bar, setBar] = useState(false);
   const ctaRef = useRef<HTMLDivElement>(null);
   const c = colors[ci];
-  const media = withVideo(c.images, c.video);
+  const go = (d: number) => setImg((x) => (x + d + items.length) % items.length);
   const v = c.variants.find((x) => x.size === size);
   const anyStock = c.variants.some((x) => x.stock > 0);
   const pct = c.regularPrice ? Math.round((1 - c.price / c.regularPrice) * 100) : 0;
@@ -60,13 +75,20 @@ export default function LandingBuy({ title, eyebrow, promise, colors, trust }: {
   }, [colors]);
 
   function choose(i: number) {
-    setCi(i);
+    setPicked(true);
+    setChosen(i);
     setImg(0);
     const still = colors[i].variants.find((x) => x.size === size && x.stock > 0);
     if (!still) setSize("");
   }
 
   function buy(goCheckout: boolean) {
+    if (!picked) {
+      setNudgeColor(true);
+      document.getElementById("lp-colors")?.scrollIntoView({ behavior: "smooth", block: "center" });
+      setTimeout(() => setNudgeColor(false), 900);
+      return;
+    }
     if (!v || v.stock <= 0) {
       setNudge(true);
       document.getElementById("lp-sizes")?.scrollIntoView({ behavior: "smooth", block: "center" });
@@ -81,15 +103,42 @@ export default function LandingBuy({ title, eyebrow, promise, colors, trust }: {
     <section className="lp-hero" id="kupi">
       <div className="wrap lp-hero-in">
         <div className="lp-media">
-          <div className="lp-main">
+          <div
+            className="lp-main"
+            onTouchStart={(e) => (touch.current = e.touches[0].clientX)}
+            onTouchEnd={(e) => {
+              if (touch.current === null) return;
+              const dx = e.changedTouches[0].clientX - touch.current;
+              if (Math.abs(dx) > 40) go(dx < 0 ? 1 : -1);
+              touch.current = null;
+            }}
+          >
             {pct > 0 && <span className="lp-off">−{pct}%</span>}
-            <MainMedia m={media[img] ?? media[0]} alt={`${title}, ${c.color}`} priority={img === 0} />
+            <MainMedia m={cur.m} alt={`${title}, ${c.color}`} priority={img === 0} />
+            {items.length > 1 && (
+              <>
+                <button className="g-nav prev" onClick={() => go(-1)} aria-label="Prethodna slika">
+                  ‹
+                </button>
+                <button className="g-nav next" onClick={() => go(1)} aria-label="Sledeća slika">
+                  ›
+                </button>
+                <span className="g-count">
+                  {img + 1} / {items.length}
+                </span>
+              </>
+            )}
           </div>
-          {media.length > 1 && (
+          {multi && picked && (
+            <button className="lp-allcolors" onClick={() => (setPicked(false), setImg(0))}>
+              Prikaži slike svih boja
+            </button>
+          )}
+          {items.length > 1 && (
             <div className="lp-thumbs">
-              {media.slice(0, 6).map((src, k) => (
-                <button key={src} className={k === img ? "on" : ""} onClick={() => setImg(k)} aria-label={isVideo(src) ? "Video" : `Slika ${k + 1}`}>
-                  <ThumbMedia m={src} />
+              {items.map((x, k) => (
+                <button key={x.m + k} className={k === img ? "on" : ""} onClick={() => setImg(k)} aria-label={isVideo(x.m) ? "Video" : `Slika ${k + 1}, ${colors[x.ci].color}`}>
+                  <ThumbMedia m={x.m} />
                 </button>
               ))}
             </div>
@@ -111,15 +160,15 @@ export default function LandingBuy({ title, eyebrow, promise, colors, trust }: {
             )}
           </div>
 
-          <div className="lp-opt">
+          <div className={`lp-opt${nudgeColor ? " nudge" : ""}`} id="lp-colors">
             <p className="lp-lab">
-              Boja <span>{c.color}</span>
+              Boja <span>{picked ? c.color : "izaberi"}</span>
             </p>
             <div className="lp-colors">
               {colors.map((x, i) => {
                 const ok = x.variants.some((y) => y.stock > 0);
                 return (
-                  <button key={x.slug} className={`${i === ci ? "on" : ""}${ok ? "" : " out"}`} onClick={() => choose(i)} aria-pressed={i === ci} title={x.color}>
+                  <button key={x.slug} className={`${picked && i === ci ? "on" : ""}${ok ? "" : " out"}`} onClick={() => choose(i)} aria-pressed={picked && i === ci} title={x.color}>
                     <img src={small(x.images[0])} alt="" loading="lazy" />
                     <span>{x.color}</span>
                   </button>
