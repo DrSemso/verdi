@@ -51,6 +51,7 @@ export type ProductRow = {
   price: number;
   regular_price: number | null;
   images: string[];
+  video?: string | null;
   description: string;
   size_matrix: string | null;
   badge: "bestseller" | "novo" | null;

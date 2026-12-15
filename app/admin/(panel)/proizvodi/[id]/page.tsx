@@ -46,6 +46,7 @@ export default async function ProductEdit({ params, searchParams }: { params: Pr
                 regularPrice: p.regular_price,
                 description: htmlToText(p.description),
                 images: p.images,
+                video: p.video ?? null,
                 sizeMatrix: p.size_matrix ?? "",
                 badge: p.badge ?? "",
                 active: p.active,

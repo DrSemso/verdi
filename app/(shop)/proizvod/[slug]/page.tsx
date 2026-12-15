@@ -89,7 +89,7 @@ export default async function ProductPage({ params }: Props) {
           <span>{p.name}</span>
         </nav>
         <div className="pdp-grid">
-          <Gallery images={p.images} name={p.name} badge={pct ? `−${pct}%` : undefined} />
+          <Gallery images={p.images} video={p.video} name={p.name} badge={pct ? `−${pct}%` : undefined} />
           <div className="buy">
             <h1>{p.name}</h1>
             <div className="bprice">

@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useRef, useState, useTransition } from "react";
 import { deleteProduct, saveProduct, type ProductInput } from "@/app/admin/actions";
 import { browserSupabase } from "@/lib/supabase-browser";
+import { posterOf } from "@/lib/format";
 
 type Cat = { slug: string; name: string };
 
@@ -21,6 +22,45 @@ async function toWebp(file: File, max = 1800): Promise<Blob> {
   return new Promise((res, rej) => c.toBlob((b) => (b ? res(b) : rej(new Error("webp"))), "image/webp", 0.88));
 }
 
+const MAX_VIDEO_MB = 50;
+
+/** Proveri da li browser može da pusti video i izvuci prvi kadar kao poster (WebP). */
+function videoPoster(file: File): Promise<{ poster: Blob; seconds: number }> {
+  return new Promise((res, rej) => {
+    const url = URL.createObjectURL(file);
+    const v = document.createElement("video");
+    v.muted = true;
+    v.playsInline = true;
+    v.preload = "auto";
+    v.src = url;
+    const fail = () => {
+      URL.revokeObjectURL(url);
+      rej(new Error("format"));
+    };
+    v.onerror = fail;
+    v.onloadeddata = () => {
+      v.currentTime = Math.min(0.5, (v.duration || 1) / 4);
+    };
+    v.onseeked = () => {
+      if (!v.videoWidth) return fail();
+      const scale = Math.min(1, 1200 / Math.max(v.videoWidth, v.videoHeight));
+      const c = document.createElement("canvas");
+      c.width = Math.round(v.videoWidth * scale);
+      c.height = Math.round(v.videoHeight * scale);
+      c.getContext("2d")!.drawImage(v, 0, 0, c.width, c.height);
+      c.toBlob(
+        (b) => {
+          URL.revokeObjectURL(url);
+          if (b) res({ poster: b, seconds: v.duration });
+          else rej(new Error("poster"));
+        },
+        "image/webp",
+        0.82,
+      );
+    };
+  });
+}
+
 const PRESETS: { label: string; sizes: string[] }[] = [
   { label: "S–XXL", sizes: ["S", "M", "L", "XL", "XXL"] },
   { label: "M–XXXL", sizes: ["M", "L", "XL", "XXL", "XXXL"] },
@@ -30,12 +70,41 @@ const PRESETS: { label: string; sizes: string[] }[] = [
 export default function ProductForm({ categories, groups, initial }: { categories: Cat[]; groups: string[]; initial: ProductInput | null }) {
   const router = useRouter();
   const [f, setF] = useState<ProductInput>(
-    initial ?? { name: "", category: categories[0].slug, color: "", groupKey: "", price: 0, regularPrice: null, description: "", images: [], sizeMatrix: "", badge: "", active: true, featured: false, variants: [] },
+    initial ?? { name: "", category: categories[0].slug, color: "", groupKey: "", price: 0, regularPrice: null, description: "", images: [], video: null, sizeMatrix: "", badge: "", active: true, featured: false, variants: [] },
   );
   const [err, setErr] = useState("");
   const [uploading, setUploading] = useState(0);
   const [pending, start] = useTransition();
   const fileRef = useRef<HTMLInputElement>(null);
+  const videoRef = useRef<HTMLInputElement>(null);
+  const [vidBusy, setVidBusy] = useState(false);
+
+  async function uploadVideo(file: File | undefined) {
+    if (!file) return;
+    setErr("");
+    if (file.size > MAX_VIDEO_MB * 1024 * 1024) {
+      setErr(`Video je veći od ${MAX_VIDEO_MB} MB. Skrati ga ili izvezi u manjoj rezoluciji (npr. 1080p).`);
+      return;
+    }
+    setVidBusy(true);
+    try {
+      const { poster } = await videoPoster(file).catch(() => {
+        throw new Error("Ovaj video ne može da se pusti u browseru (verovatno HEVC sa iPhone-a). Izvezi ga kao MP4 (H.264), npr. preuzmi reel sa Instagrama, pa probaj ponovo.");
+      });
+      const sb = browserSupabase();
+      const ext = /webm$/i.test(file.type) ? "webm" : "mp4";
+      const path = `video/${new Date().toISOString().slice(0, 7)}/${crypto.randomUUID()}.${ext}`;
+      const up = await sb.storage.from("products").upload(path, file, { contentType: ext === "webm" ? "video/webm" : "video/mp4", cacheControl: "31536000" });
+      if (up.error) throw new Error("Video nije otpremljen. Probaj ponovo.");
+      const url = sb.storage.from("products").getPublicUrl(path).data.publicUrl;
+      await sb.storage.from("products").upload(posterOf(path), poster, { contentType: "image/webp", cacheControl: "31536000" });
+      set("video", url);
+    } catch (e) {
+      setErr(e instanceof Error ? e.message : "Video nije otpremljen.");
+    }
+    setVidBusy(false);
+    if (videoRef.current) videoRef.current.value = "";
+  }
   const set = <K extends keyof ProductInput>(k: K, v: ProductInput[K]) => setF((s) => ({ ...s, [k]: v }));
 
   async function upload(files: FileList | null) {
@@ -226,9 +295,29 @@ export default function ProductForm({ categories, groups, initial }: { categorie
         </div>
       </section>
 
+      <section className="adm-box">
+        <h2>Video</h2>
+        <p className="muted adm-hint">
+          Jedan kratak video (do {MAX_VIDEO_MB} MB, MP4). Na sajtu ide odmah posle naslovne slike i učitava se tek kad ga kupac otvori, pa ne usporava stranicu.
+        </p>
+        {f.video ? (
+          <div className="adm-video">
+            <video src={f.video} poster={posterOf(f.video)} controls muted playsInline preload="none" />
+            <button type="button" className="btn btn-outline btn-sm" onClick={() => set("video", null)}>
+              Ukloni video
+            </button>
+          </div>
+        ) : (
+          <label className="btn btn-outline btn-sm">
+            <input ref={videoRef} type="file" accept="video/mp4,video/webm,video/quicktime" hidden onChange={(e) => uploadVideo(e.target.files?.[0])} />
+            {vidBusy ? "Otpremam video…" : "+ Dodaj video"}
+          </label>
+        )}
+      </section>
+
       {err && <p className="form-err">{err}</p>}
       <div className="adm-actions sticky">
-        <button className="btn" disabled={pending || uploading > 0}>
+        <button className="btn" disabled={pending || uploading > 0 || vidBusy}>
           {pending ? "Čuvam…" : "Sačuvaj"}
         </button>
         {f.id && (

@@ -15,6 +15,8 @@ export type Product = {
   price: number;
   regularPrice: number | null;
   images: string[];
+  /** video (mp4) za galeriju, opciono */
+  video?: string | null;
   description: string;
   summary: string;
   sizeMatrix: string | null;

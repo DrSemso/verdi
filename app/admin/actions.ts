@@ -50,6 +50,7 @@ export type ProductInput = {
   regularPrice: number | null;
   description: string;
   images: string[];
+  video: string | null;
   sizeMatrix: string;
   badge: "" | "bestseller" | "novo";
   active: boolean;
@@ -82,6 +83,7 @@ export async function saveProduct(input: ProductInput): Promise<{ ok: true; id: 
     regular_price: regular,
     description: textToHtml(input.description),
     images: input.images,
+    video: input.video || null,
     size_matrix: input.sizeMatrix.trim() || null,
     badge: input.badge || null,
     active: input.active,

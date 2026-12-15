@@ -38,3 +38,8 @@ export function textToHtml(text: string) {
 export function small(src: string) {
   return /\/storage\/v1\/object\/public\/products\/.+\.webp$/.test(src) ? src.replace(/\.webp$/, "-m.webp") : src;
 }
+
+/** Poster (prvi kadar) videa: isti naziv fajla + "-poster.webp". */
+export function posterOf(video: string) {
+  return video.replace(/\.[a-z0-9]+$/i, "-poster.webp");
+}

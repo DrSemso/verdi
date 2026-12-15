@@ -6,6 +6,7 @@ import { useCart } from "./CartProvider";
 import { rsd, small } from "@/lib/format";
 import type { Variant } from "@/lib/products";
 import SizeGuide from "./SizeGuide";
+import { MainMedia, ThumbMedia, isVideo, withVideo } from "./MediaView";
 
 export type LpColor = {
   slug: string;
@@ -13,6 +14,7 @@ export type LpColor = {
   color: string;
   hex: string | null;
   images: string[];
+  video?: string | null;
   variants: Variant[];
   price: number;
   regularPrice: number | null;
@@ -32,6 +34,7 @@ export default function LandingBuy({ title, eyebrow, promise, colors, trust }: {
   const [bar, setBar] = useState(false);
   const ctaRef = useRef<HTMLDivElement>(null);
   const c = colors[ci];
+  const media = withVideo(c.images, c.video);
   const v = c.variants.find((x) => x.size === size);
   const anyStock = c.variants.some((x) => x.stock > 0);
   const pct = c.regularPrice ? Math.round((1 - c.price / c.regularPrice) * 100) : 0;
@@ -80,13 +83,13 @@ export default function LandingBuy({ title, eyebrow, promise, colors, trust }: {
         <div className="lp-media">
           <div className="lp-main">
             {pct > 0 && <span className="lp-off">−{pct}%</span>}
-            <img src={c.images[img]} alt={`${title}, ${c.color}`} fetchPriority="high" width={900} height={1200} />
+            <MainMedia m={media[img] ?? media[0]} alt={`${title}, ${c.color}`} priority={img === 0} />
           </div>
-          {c.images.length > 1 && (
+          {media.length > 1 && (
             <div className="lp-thumbs">
-              {c.images.slice(0, 6).map((src, k) => (
-                <button key={src} className={k === img ? "on" : ""} onClick={() => setImg(k)} aria-label={`Slika ${k + 1}`}>
-                  <img src={small(src)} alt="" loading="lazy" />
+              {media.slice(0, 6).map((src, k) => (
+                <button key={src} className={k === img ? "on" : ""} onClick={() => setImg(k)} aria-label={isVideo(src) ? "Video" : `Slika ${k + 1}`}>
+                  <ThumbMedia m={src} />
                 </button>
               ))}
             </div>

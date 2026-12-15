@@ -48,6 +48,7 @@ export default async function ModelLanding({ params }: Props) {
     color: p.color || p.name,
     hex: p.colorHex,
     images: p.images,
+    video: p.video ?? null,
     variants: p.variants,
     price: p.price,
     regularPrice: p.regularPrice,

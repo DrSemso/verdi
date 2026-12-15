@@ -2,9 +2,10 @@
 
 import { useEffect, useRef, useState } from "react";
 import { IconZoom } from "./Icons";
-import { small } from "@/lib/format";
+import { MainMedia, ThumbMedia, isVideo, withVideo } from "./MediaView";
 
-export default function Gallery({ images, name, badge }: { images: string[]; name: string; badge?: string }) {
+export default function Gallery({ images: photos, video, name, badge }: { images: string[]; video?: string | null; name: string; badge?: string }) {
+  const images = withVideo(photos, video);
   const [i, setI] = useState(0);
   const [zoom, setZoom] = useState(false);
   const touch = useRef<number | null>(null);
@@ -12,7 +13,7 @@ export default function Gallery({ images, name, badge }: { images: string[]; nam
   const n = images.length;
   const go = (d: number) => setI((v) => (v + d + n) % n);
 
-  useEffect(() => setI(0), [images]);
+  useEffect(() => setI(0), [photos, video]);
 
   useEffect(() => {
     thumbs.current?.querySelector<HTMLElement>(".on")?.scrollIntoView({ block: "nearest", inline: "nearest" });
@@ -49,15 +50,15 @@ export default function Gallery({ images, name, badge }: { images: string[]; nam
       {n > 1 && (
         <div className="g-thumbs" ref={thumbs}>
           {images.map((src, k) => (
-            <button key={src + k} className={k === i ? "on" : ""} onClick={() => setI(k)} aria-label={`Slika ${k + 1}`}>
-              <img src={small(src)} alt="" loading="lazy" />
+            <button key={src + k} className={k === i ? "on" : ""} onClick={() => setI(k)} aria-label={isVideo(src) ? "Video" : `Slika ${k + 1}`}>
+              <ThumbMedia m={src} />
             </button>
           ))}
         </div>
       )}
       <div className="g-main" {...swipe}>
         {badge && <span className="tag sale g-badge">{badge}</span>}
-        <img src={images[i]} alt={i === 0 ? name : `${name}, slika ${i + 1}`} fetchPriority="high" width={900} height={1200} onClick={() => setZoom(true)} />
+        <MainMedia m={images[i]} alt={i === 0 ? name : `${name}, slika ${i + 1}`} priority={i === 0} onZoom={() => setZoom(true)} />
         {n > 1 && (
           <>
             <button className="g-nav prev" onClick={() => go(-1)} aria-label="Prethodna slika">
@@ -71,9 +72,11 @@ export default function Gallery({ images, name, badge }: { images: string[]; nam
             </span>
           </>
         )}
-        <button className="g-zoom" onClick={() => setZoom(true)} aria-label="Uvećaj sliku">
-          <IconZoom />
-        </button>
+        {!isVideo(images[i]) && (
+          <button className="g-zoom" onClick={() => setZoom(true)} aria-label="Uvećaj sliku">
+            <IconZoom />
+          </button>
+        )}
       </div>
 
       {zoom && (
@@ -81,7 +84,7 @@ export default function Gallery({ images, name, badge }: { images: string[]; nam
           <button className="lb-close" onClick={() => setZoom(false)} aria-label="Zatvori">
             ×
           </button>
-          <img src={images[i]} alt={name} />
+          <MainMedia m={images[i]} alt={name} />
           {n > 1 && (
             <>
               <button className="g-nav prev" onClick={() => go(-1)} aria-label="Prethodna slika">
