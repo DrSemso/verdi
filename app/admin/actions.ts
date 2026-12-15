@@ -56,6 +56,10 @@ export type ProductInput = {
   active: boolean;
   featured: boolean;
   variants: { size: string; stock: number }[];
+  /** primeni cenu i staru cenu na sve boje istog modela */
+  samePrice?: boolean;
+  /** primeni opis na sve boje istog modela */
+  sameDescription?: boolean;
 };
 
 export async function saveProduct(input: ProductInput): Promise<{ ok: true; id: number } | { ok: false; error: string }> {
@@ -119,6 +123,15 @@ export async function saveProduct(input: ProductInput): Promise<{ ok: true; id: 
     { onConflict: "product_id,size" },
   );
   if (vErr) return { ok: false, error: `Proizvod je sačuvan, ali veličine nisu: ${vErr.message}` };
+
+  // Ista cena / opis za ostale boje istog modela
+  if (row.group_key && (input.samePrice || input.sameDescription)) {
+    const patch: Record<string, unknown> = { updated_at: row.updated_at };
+    if (input.samePrice) Object.assign(patch, { price: row.price, regular_price: row.regular_price });
+    if (input.sameDescription) patch.description = row.description;
+    const { error: gErr } = await sb.from("products").update(patch).eq("group_key", row.group_key).neq("id", id!);
+    if (gErr) return { ok: false, error: `Proizvod je sačuvan, ali ostale boje nisu: ${gErr.message}` };
+  }
 
   refreshShop(slug);
   return { ok: true, id: id! };

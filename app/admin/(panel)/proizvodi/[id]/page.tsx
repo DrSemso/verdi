@@ -16,6 +16,10 @@ export default async function ProductEdit({ params, searchParams }: { params: Pr
     p = data as ProductRow;
   }
   const { data: g } = await sb.from("products").select("group_key").not("group_key", "is", null).limit(2000);
+  const { data: sib } = p?.group_key
+    ? await sb.from("products").select("id,color,name").eq("group_key", p.group_key).neq("id", p.id).order("rank")
+    : { data: [] };
+  const siblings = (sib ?? []).map((x) => x.color || x.name);
   const groups = [...new Set((g ?? []).map((x) => x.group_key as string))].sort();
   return (
     <>
@@ -32,6 +36,7 @@ export default async function ProductEdit({ params, searchParams }: { params: Pr
       </div>
       {sp.sacuvano !== undefined && <p className="adm-ok">Sačuvano ✓ Prodavnica je osvežena.</p>}
       <ProductForm
+        siblings={siblings}
         groups={groups}
         categories={CATEGORIES.map((c) => ({ slug: c.slug, name: c.name }))}
         initial={

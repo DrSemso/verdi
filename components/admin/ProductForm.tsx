@@ -67,10 +67,10 @@ const PRESETS: { label: string; sizes: string[] }[] = [
   { label: "30–38", sizes: ["30", "31", "32", "33", "34", "36", "38"] },
 ];
 
-export default function ProductForm({ categories, groups, initial }: { categories: Cat[]; groups: string[]; initial: ProductInput | null }) {
+export default function ProductForm({ categories, groups, initial, siblings = [] }: { categories: Cat[]; groups: string[]; initial: ProductInput | null; siblings?: string[] }) {
   const router = useRouter();
   const [f, setF] = useState<ProductInput>(
-    initial ?? { name: "", category: categories[0].slug, color: "", groupKey: "", price: 0, regularPrice: null, description: "", images: [], video: null, sizeMatrix: "", badge: "", active: true, featured: false, variants: [] },
+    initial ? { ...initial, samePrice: siblings.length > 0, sameDescription: false } : { name: "", category: categories[0].slug, color: "", groupKey: "", price: 0, regularPrice: null, description: "", images: [], video: null, sizeMatrix: "", badge: "", active: true, featured: false, variants: [] },
   );
   const [err, setErr] = useState("");
   const [uploading, setUploading] = useState(0);
@@ -180,11 +180,25 @@ export default function ProductForm({ categories, groups, initial }: { categorie
             <input id="old" inputMode="numeric" value={f.regularPrice ?? ""} placeholder="prazno = nije na akciji" onChange={(e) => set("regularPrice", e.target.value ? Number(e.target.value.replace(/\D/g, "")) : null)} />
           </div>
         </div>
+        {siblings.length > 0 && (
+          <div className="adm-checks adm-same">
+            <label>
+              <input type="checkbox" checked={!!f.samePrice} onChange={(e) => set("samePrice", e.target.checked)} /> Ista cena i stara cena za sve boje ovog modela ({siblings.join(", ")})
+            </label>
+          </div>
+        )}
         <div className="field">
           <label htmlFor="desc">Opis</label>
           <textarea id="desc" rows={10} value={f.description} onChange={(e) => set("description", e.target.value)} />
           <small className="muted">Novi red = novi pasus. Može i &lt;strong&gt;podebljano&lt;/strong&gt;.</small>
         </div>
+        {siblings.length > 0 && (
+          <div className="adm-checks adm-same">
+            <label>
+              <input type="checkbox" checked={!!f.sameDescription} onChange={(e) => set("sameDescription", e.target.checked)} /> Isti opis za sve boje ovog modela
+            </label>
+          </div>
+        )}
         <div className="adm-checks">
           <label>
             <input type="checkbox" checked={f.active} onChange={(e) => set("active", e.target.checked)} /> Vidljiv u prodavnici
