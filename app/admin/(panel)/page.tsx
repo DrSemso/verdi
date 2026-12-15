@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { requireAdmin, type OrderRow } from "@/lib/admin";
+import { orderThumbs, requireAdmin, type OrderRow } from "@/lib/admin";
 import { rsd } from "@/lib/format";
 import OrderList from "@/components/admin/OrderList";
 
@@ -66,7 +66,7 @@ export default async function AdminHome() {
           Sve porudžbine →
         </Link>
       </div>
-      <OrderList orders={(recent ?? []) as OrderRow[]} />
+      <OrderList orders={(recent ?? []) as OrderRow[]} thumbs={await orderThumbs(sb, (recent ?? []) as OrderRow[])} />
     </>
   );
 }

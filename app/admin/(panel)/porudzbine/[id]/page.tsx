@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ORDER_STATUSES, dateTime, requireAdmin, type OrderRow } from "@/lib/admin";
+import { ORDER_STATUSES, dateTime, orderThumbs, requireAdmin, type OrderRow } from "@/lib/admin";
 import { rsd } from "@/lib/format";
 import { NoteBox, StatusButtons } from "@/components/admin/OrderControls";
 
@@ -10,6 +10,7 @@ export default async function OrderPage({ params }: { params: Promise<{ id: stri
   const { data } = await sb.from("orders").select("*").eq("id", Number(id)).maybeSingle();
   if (!data) notFound();
   const o = data as OrderRow;
+  const thumbs = await orderThumbs(sb, [o]);
   const c = o.customer;
   const phone = (c.phone || "").replace(/[^\d+]/g, "");
   const intl = phone.startsWith("0") ? `+381${phone.slice(1)}` : phone;
@@ -34,6 +35,14 @@ export default async function OrderPage({ params }: { params: Promise<{ id: stri
               <tbody>
                 {o.items.map((i) => (
                   <tr key={`${i.slug}|${i.size ?? ""}`}>
+                    <td className="adm-thumb-cell">
+                      {thumbs[i.slug] && (
+                        <a href={thumbs[i.slug].replace(/-m\.webp$/, ".webp")} target="_blank" rel="noreferrer">
+                          {/* eslint-disable-next-line @next/next/no-img-element */}
+                          <img src={thumbs[i.slug]} alt="" className="adm-thumb lg" loading="lazy" />
+                        </a>
+                      )}
+                    </td>
                     <td>
                       <Link href={`/proizvod/${i.slug}`} target="_blank" className="adm-link">
                         {i.name}
@@ -47,11 +56,11 @@ export default async function OrderPage({ params }: { params: Promise<{ id: stri
                   </tr>
                 ))}
                 <tr>
-                  <td colSpan={2}>Dostava</td>
+                  <td colSpan={3}>Dostava</td>
                   <td className="r">{o.shipping ? rsd(o.shipping) : "Besplatna"}</td>
                 </tr>
                 <tr className="total">
-                  <td colSpan={2}>Ukupno (pouzećem)</td>
+                  <td colSpan={3}>Ukupno (pouzećem)</td>
                   <td className="r nowrap">{rsd(o.total)}</td>
                 </tr>
               </tbody>

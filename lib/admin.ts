@@ -66,3 +66,19 @@ export const stockOf = (v: { stock: number }[]) => v.reduce((s, x) => s + x.stoc
 export function dateTime(iso: string) {
   return new Date(iso).toLocaleString("sr-Latn-RS", { timeZone: "Europe/Belgrade", day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" });
 }
+
+/** Prva slika (srednja veličina) za svaki slug iz porudžbina. */
+export async function orderThumbs(
+  sb: Awaited<ReturnType<typeof requireAdmin>>["sb"],
+  orders: Pick<OrderRow, "items">[],
+): Promise<Record<string, string>> {
+  const slugs = [...new Set(orders.flatMap((o) => (o.items || []).map((i) => i.slug)))];
+  if (!slugs.length) return {};
+  const { data } = await sb.from("products").select("slug,images").in("slug", slugs);
+  const out: Record<string, string> = {};
+  for (const r of (data ?? []) as { slug: string; images: string[] | null }[]) {
+    const u = r.images?.[0];
+    if (u) out[r.slug] = /\/hq\/[^/]+\.webp$/.test(u) ? u.replace(/\.webp$/, "-m.webp") : u;
+  }
+  return out;
+}

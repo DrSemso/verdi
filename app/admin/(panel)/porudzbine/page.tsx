@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ORDER_STATUSES, requireAdmin, type OrderRow } from "@/lib/admin";
+import { ORDER_STATUSES, orderThumbs, requireAdmin, type OrderRow } from "@/lib/admin";
 import OrderList from "@/components/admin/OrderList";
 
 const PER = 50;
@@ -15,6 +15,7 @@ export default async function OrdersPage({ searchParams }: { searchParams: Promi
     q = q.or(`number.ilike.%${t}%,customer->>name.ilike.%${t}%,customer->>phone.ilike.%${t}%,customer->>city.ilike.%${t}%`);
   }
   const { data, count } = await q.range((page - 1) * PER, page * PER - 1);
+  const thumbs = await orderThumbs(sb, (data ?? []) as OrderRow[]);
   const pages = Math.max(1, Math.ceil((count ?? 0) / PER));
   const link = (o: Record<string, string | undefined>) => {
     const p = new URLSearchParams();
@@ -42,7 +43,7 @@ export default async function OrdersPage({ searchParams }: { searchParams: Promi
           </Link>
         ))}
       </div>
-      <OrderList orders={(data ?? []) as OrderRow[]} />
+      <OrderList orders={(data ?? []) as OrderRow[]} thumbs={thumbs} />
       {pages > 1 && (
         <div className="pager">
           {page > 1 ? <Link href={link({ strana: String(page - 1) })}>Nazad</Link> : <span className="dis">Nazad</span>}

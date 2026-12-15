@@ -7,7 +7,7 @@ export function StatusPill({ status }: { status: string }) {
   return <span className={`adm-pill ${s.tone}`}>{s.label}</span>;
 }
 
-export default function OrderList({ orders }: { orders: OrderRow[] }) {
+export default function OrderList({ orders, thumbs = {} }: { orders: OrderRow[]; thumbs?: Record<string, string> }) {
   if (!orders.length) return <p className="adm-empty">Još nema porudžbina.</p>;
   return (
     <div className="adm-table">
@@ -16,6 +16,7 @@ export default function OrderList({ orders }: { orders: OrderRow[] }) {
           <tr>
             <th>Broj</th>
             <th className="hide-m">Datum</th>
+            <th>Proizvodi</th>
             <th>Kupac</th>
             <th className="hide-m">Grad</th>
             <th className="r">Iznos</th>
@@ -32,6 +33,17 @@ export default function OrderList({ orders }: { orders: OrderRow[] }) {
                 <small className="show-m">{dateTime(o.created_at)}</small>
               </td>
               <td className="nowrap hide-m">{dateTime(o.created_at)}</td>
+              <td>
+                <div className="adm-thumbs">
+                  {(o.items || []).slice(0, 4).map((i, k) =>
+                    thumbs[i.slug] ? (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img key={k} src={thumbs[i.slug]} alt={i.name} title={`${i.name} · ${i.size ?? ""} × ${i.qty}`} className="adm-thumb" loading="lazy" />
+                    ) : null,
+                  )}
+                </div>
+                <small>{(o.items || []).reduce((s, i) => s + i.qty, 0)} kom</small>
+              </td>
               <td>
                 {o.customer?.name}
                 <small>{o.customer?.phone}</small>
