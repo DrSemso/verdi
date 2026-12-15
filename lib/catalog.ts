@@ -86,7 +86,7 @@ function enrich(list: Product[]) {
 }
 
 /** Ceo aktivni katalog, keširan; admin ga osvežava preko revalidateTag. */
-export const getCatalog = unstable_cache(async () => enrich(await load()), ["catalog-v3"], { tags: [CATALOG_TAG], revalidate: 600 });
+export const getCatalog = unstable_cache(async () => enrich(await load()), ["catalog-v4"], { tags: [CATALOG_TAG], revalidate: 600 });
 
 export async function getProductBySlug(slug: string) {
   return (await getCatalog()).find((p) => p.slug === slug) ?? null;
