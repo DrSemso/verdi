@@ -13,7 +13,7 @@ const contactParts = [
 ].filter(Boolean);
 const contactLine = contactParts.length ? `<p>${contactParts.join(" · ")}</p>` : `<p>Piši nam preko stranice <a href="/kontakt">Kontakt</a>.</p>`;
 
-const TRACKING_POLICY = `<p>Ako prihvatiš merenje oglasa, beležimo posećene stranice, proizvode, korpu, porudžbinu, IP adresu, vrstu pregledača i oglas sa kog dolaziš. Za to koristimo kolačiće <b>_ktv</b>, <b>_fbp</b> i <b>_fbc</b>, koji traju do 90 dana.</p>
+const TRACKING_POLICY = `<p>Ako prihvatiš merenje oglasa, beležimo posećene stranice, proizvode, korpu, porudžbinu, IP adresu, vrstu pregledača i oglas sa kog dolaziš. Za to koristimo kolačiće <b>_ktv</b>, <b>_fbp</b> i <b>_fbc</b>, koji traju do 90 dana od poslednje posete.</p>
 <p>Te podatke šaljemo kompaniji Meta da bismo znali koji oglasi dovode kupce. Uz porudžbinu šaljemo i email, telefon, ime, prezime, grad, poštanski broj i državu u heširanom obliku. Meta podatke može obrađivati i van Srbije.</p>
 <p>Podatke za povezivanje sa oglasima brišemo iz našeg alata posle 30 dana. Pristanak možeš povući u svakom trenutku preko „Podešavanja kolačića“ u dnu stranice. Tada prestajemo da šaljemo podatke, brišemo ove kolačiće i podatke za povezivanje iz našeg alata.</p>`;
 

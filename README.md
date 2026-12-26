@@ -34,6 +34,7 @@ Podrazumevano radi Meta Pixel (`lib/pixel.ts`), a kupovina ide i preko Conversio
 Kad se podese `NEXT_PUBLIC_PRACENJE_URL`, `NEXT_PUBLIC_PRACENJE_KEY` i `PRACENJE_TAJNI_KLJUC` (tajni ključ, samo na serveru), prelazi se na alat za praćenje konverzija:
 - pojavljuje se traka za kolačiće; piksel i alat rade tek posle pristanka
 - sa servera Meti šalje alat umesto `lib/capi.ts`, sa istim ID-jem kao piksel, pa Meta može da ih broji jednom
+- skripta i događaji idu preko `/api/merenje` na našem domenu, a kolačić `_ktv` postavlja naš server
 - greška u merenju ne utiče na kupovinu
 
 Povratak na staro: obrisati te tri promenljive i ponovo objaviti sajt.

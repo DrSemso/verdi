@@ -4,7 +4,7 @@ import Link from "next/link";
 import Script from "next/script";
 import { useEffect, useState } from "react";
 import { applyConsent } from "@/lib/pixel";
-import { TRACKING_KEY, TRACKING_URL, trackingOn } from "@/lib/tracking";
+import { TRACKING_KEY, trackingOn } from "@/lib/tracking";
 
 const CHOICE = "verdi-kolacici-v1";
 const OPEN = "verdi-kolacici-otvori";
@@ -38,7 +38,7 @@ export default function Tracking() {
 
   return (
     <>
-      <Script src={`${TRACKING_URL}/t.js`} data-key={TRACKING_KEY} data-auto="false" strategy="afterInteractive" />
+      <Script src="/api/merenje/t.js" data-endpoint="/api/merenje" data-key={TRACKING_KEY} data-auto="false" strategy="afterInteractive" />
       {open && (
         <section className="cookie-bar" aria-label="Kolačići">
           <p>
