@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { fbCookies, track } from "@/lib/pixel";
+import { purchaseEventId, trackingOn, visitorId } from "@/lib/tracking";
 import { useCart } from "@/components/CartProvider";
 import { CartItem, FreeShipBar, shippingFor } from "@/components/CartDrawer";
 import { IconCash } from "@/components/Icons";
@@ -36,7 +37,7 @@ export default function Checkout() {
   useEffect(() => {
     if (!ready || !lines.length || started.current) return;
     started.current = true;
-    const t = setTimeout(() => track("InitiateCheckout", { content_ids: lines.map((l) => l.slug), num_items: lines.reduce((a, l) => a + l.qty, 0), value: subtotal }), 800);
+    const t = setTimeout(() => track("InitiateCheckout", { content_ids: lines.map((l) => l.slug), contents: lines.map((l) => ({ id: l.slug, quantity: l.qty, item_price: l.price })), num_items: lines.reduce((a, l) => a + l.qty, 0), value: subtotal }), trackingOn ? 0 : 800);
     return () => clearTimeout(t);
   }, [ready, lines, subtotal]);
 
@@ -83,11 +84,11 @@ export default function Checkout() {
       const r = await fetch("/api/order", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ customer: f, items: lines.map((l) => ({ slug: l.slug, size: l.size, qty: l.qty })), fb: { ...fbCookies(), url: location.href } }),
+        body: JSON.stringify({ customer: f, items: lines.map((l) => ({ slug: l.slug, size: l.size, qty: l.qty })), fb: { ...fbCookies(), url: location.href }, visitor_id: visitorId() }),
       });
       const data = await r.json().catch(() => ({}));
       if (!r.ok) throw new Error(data.error || "Greška");
-      track("Purchase", { content_ids: lines.map((l) => l.slug), contents: lines.map((l) => ({ id: l.slug, quantity: l.qty, item_price: l.price })), num_items: lines.reduce((a, l) => a + l.qty, 0), value: data.total ?? subtotal }, data.number);
+      track("Purchase", { content_ids: lines.map((l) => l.slug), contents: lines.map((l) => ({ id: l.slug, quantity: l.qty, item_price: l.price })), num_items: lines.reduce((a, l) => a + l.qty, 0), value: data.total ?? subtotal }, trackingOn ? purchaseEventId(data.number) : data.number);
       clear();
       router.push(`/hvala?broj=${encodeURIComponent(data.number)}`);
     } catch (err) {
@@ -130,7 +131,7 @@ export default function Checkout() {
             {busy ? "Šaljem porudžbinu…" : `Poruči · ${rsd(subtotal + shipping)}`}
           </button>
           <p className="consent">
-            Klikom na „Poruči“ prihvataš <Link href="/uslovi-koriscenja">uslove korišćenja</Link>. Tvoje podatke koristimo samo za dostavu ove porudžbine (
+            Klikom na „Poruči“ prihvataš <Link href="/uslovi-koriscenja">uslove korišćenja</Link>. Tvoje podatke koristimo {trackingOn ? "za dostavu ove porudžbine, a uz tvoj pristanak i za merenje oglasa" : "samo za dostavu ove porudžbine"} (
             <Link href="/politika-privatnosti">politika privatnosti</Link>).
           </p>
         </div>

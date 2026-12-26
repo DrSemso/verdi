@@ -1,3 +1,4 @@
+import { CookieSettings } from "./Tracking";
 import Link from "next/link";
 import { CATEGORIES, HELP_LINKS, SITE, phoneHref } from "@/lib/site";
 import { type Product, discountPct } from "@/lib/products";
@@ -217,6 +218,7 @@ export function Footer() {
           <span>© {new Date().getFullYear()} Verdi</span>
           <span>
             <Link href="/uslovi-koriscenja">Uslovi korišćenja</Link> · <Link href="/politika-privatnosti">Politika privatnosti</Link>
+            <CookieSettings />
           </span>
         </div>
       </div>

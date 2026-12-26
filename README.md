@@ -27,3 +27,13 @@ Env: `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_URL`
 
 ## Stari linkovi
 `next.config.ts` preusmerava Shopify adrese (`/products/...`, `/collections/...`, `/pages/...`, `/blogs/...`). Milano pantalone su razdvojene po bojama; stari link vodi na prvu boju.
+
+## Merenje oglasa
+Podrazumevano radi Meta Pixel (`lib/pixel.ts`), a kupovina ide i preko Conversions API ako postoji `META_CAPI_TOKEN` (`lib/capi.ts`).
+
+Kad se podese `NEXT_PUBLIC_PRACENJE_URL`, `NEXT_PUBLIC_PRACENJE_KEY` i `PRACENJE_TAJNI_KLJUC` (tajni ključ, samo na serveru), prelazi se na alat za praćenje konverzija:
+- pojavljuje se traka za kolačiće; piksel i alat rade tek posle pristanka
+- sa servera Meti šalje alat umesto `lib/capi.ts`, sa istim ID-jem kao piksel, pa Meta može da ih broji jednom
+- greška u merenju ne utiče na kupovinu
+
+Povratak na staro: obrisati te tri promenljive i ponovo objaviti sajt.

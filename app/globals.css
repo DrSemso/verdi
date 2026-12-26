@@ -811,3 +811,11 @@ a.adm-card:hover { border-color: var(--ink); }
 .lp-thumbs { grid-template-columns: repeat(7, 1fr); }
 .lp-allcolors { margin-top: 8px; font-size: 13px; text-decoration: underline; text-underline-offset: 3px; color: var(--ink-soft); }
 .lp-opt.nudge .lp-colors img { outline-color: var(--accent); }
+
+/* Saglasnost za kolačiće */
+.cookie-bar { position: fixed; left: 16px; bottom: 16px; z-index: 65; width: min(420px, calc(100vw - 32px)); background: #fff; border: 1px solid var(--line); padding: 18px 20px; box-shadow: 0 10px 30px rgba(10, 16, 13, .12); font-size: 14px; line-height: 1.5; }
+.cookie-bar a { text-decoration: underline; text-underline-offset: 2px; }
+.cookie-bar div { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px; }
+.cookie-bar .btn { padding: 12px 8px; }
+.foot-cookies { background: none; border: none; padding: 0; font: inherit; color: inherit; cursor: pointer; }
+.foot-cookies:hover { text-decoration: underline; }

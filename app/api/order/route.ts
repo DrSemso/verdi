@@ -1,10 +1,12 @@
-import { NextResponse } from "next/server";
+import { NextResponse, after } from "next/server";
 import { revalidateTag } from "next/cache";
 import { CATALOG_TAG } from "@/lib/catalog";
 import { createSupabasePublic, hasSupabase } from "@/lib/supabase";
 import { SITE } from "@/lib/site";
 import { rsd } from "@/lib/format";
 import { sendCapiPurchase } from "@/lib/capi";
+import { trackingOn } from "@/lib/tracking";
+import { reportOrder } from "@/lib/tracking-server";
 import { notifyAdmins } from "@/lib/push";
 import { adminEmails, dbRpc, esc, hasDb, hasMail, sendMail } from "@/lib/server";
 
@@ -12,6 +14,7 @@ type Body = {
   customer?: Record<string, string>;
   items?: { slug: string; size?: string; qty: number }[];
   fb?: { fbp?: string; fbc?: string; url?: string };
+  visitor_id?: string | null;
 };
 
 const clip = (s: unknown, n: number) => String(s ?? "").trim().slice(0, n);
@@ -121,7 +124,9 @@ export async function POST(req: Request) {
     );
   }
 
-  await sendCapiPurchase({ req, number, customer, items, total, fb: body.fb });
+  // Kupovinu Meti javlja ili alat za merenje ili sajt direktno, nikad oba.
+  if (trackingOn) after(() => reportOrder({ number, total, customer, items, visitorId: clip(body.visitor_id, 40) }));
+  else await sendCapiPurchase({ req, number, customer, items, total, fb: body.fb });
 
   const pcs = items.reduce((s, i) => s + i.qty, 0);
   await notifyAdmins({

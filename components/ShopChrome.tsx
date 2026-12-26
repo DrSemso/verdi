@@ -3,6 +3,7 @@ import Header from "./Header";
 import CartDrawer from "./CartDrawer";
 import { Footer } from "./Sections";
 import MetaPixel from "./MetaPixel";
+import Tracking from "./Tracking";
 
 export default function ShopChrome({ children }: { children: React.ReactNode }) {
   return (
@@ -13,6 +14,7 @@ export default function ShopChrome({ children }: { children: React.ReactNode }) 
         <Footer />
         <CartDrawer />
         <MetaPixel />
+        <Tracking />
       </div>
     </CartProvider>
   );

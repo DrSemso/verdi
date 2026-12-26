@@ -1,3 +1,4 @@
+import { trackingOn } from "./tracking";
 import { FAQ_GENERAL, SITE, phoneHref } from "./site";
 
 const fs = SITE.freeShippingFrom.toLocaleString("sr-RS").replace(/,/g, ".");
@@ -11,6 +12,10 @@ const contactParts = [
   SITE.instagram && `Instagram: <a href="${SITE.instagram}" target="_blank" rel="noopener">${SITE.instagramHandle || "Instagram"}</a>`,
 ].filter(Boolean);
 const contactLine = contactParts.length ? `<p>${contactParts.join(" · ")}</p>` : `<p>Piši nam preko stranice <a href="/kontakt">Kontakt</a>.</p>`;
+
+const TRACKING_POLICY = `<p>Ako prihvatiš merenje oglasa, beležimo posećene stranice, proizvode, korpu, porudžbinu, IP adresu, vrstu pregledača i oglas sa kog dolaziš. Za to koristimo kolačiće <b>_ktv</b>, <b>_fbp</b> i <b>_fbc</b>, koji traju do 90 dana.</p>
+<p>Te podatke šaljemo kompaniji Meta da bismo znali koji oglasi dovode kupce. Uz porudžbinu šaljemo i email, telefon, ime, prezime, grad, poštanski broj i državu u heširanom obliku. Meta podatke može obrađivati i van Srbije.</p>
+<p>Podatke za povezivanje sa oglasima brišemo iz našeg alata posle 30 dana. Pristanak možeš povući u svakom trenutku preko „Podešavanja kolačića“ u dnu stranice. Tada prestajemo da šaljemo podatke, brišemo ove kolačiće i podatke za povezivanje iz našeg alata.</p>`;
 
 export const PAGES: InfoPage[] = [
   {
@@ -143,13 +148,14 @@ ${contactLine}`,
 <li>za vođenje zakonski obavezne evidencije.</li>
 </ul>
 <h2>Sa kim delimo podatke</h2>
-<p>Podatke za dostavu prosleđujemo isključivo kurirskoj službi radi isporuke. Ne prodajemo i ne delimo podatke u druge svrhe.</p>
+<p>Podatke za dostavu prosleđujemo ${trackingOn ? "" : "isključivo "}kurirskoj službi radi isporuke. ${trackingOn ? "Uz tvoj pristanak, podatke za merenje oglasa šaljemo i kompaniji Meta, kako je opisano pod „Kolačići“. Podatke ne prodajemo." : "Ne prodajemo i ne delimo podatke u druge svrhe."}</p>
 <h2>Plaćanje</h2>
 <p>Plaćanje je isključivo pouzećem, pa na sajtu ne unosiš nikakve platne podatke.</p>
 <h2>Newsletter</h2>
 <p>Ako se prijaviš na obaveštenja, email adresu koristimo samo za vesti o novim modelima i akcijama. Odjaviti se možeš u svakom trenutku.</p>
 <h2>Kolačići</h2>
-<p>Sajt koristi lokalno skladište pregledača da zapamti sadržaj korpe. Ne koristimo kolačiće za praćenje bez tvoje saglasnosti.</p>
+<p>Sajt koristi lokalno skladište pregledača da zapamti sadržaj korpe${trackingOn ? " i tvoj izbor o kolačićima" : ""}. Ne koristimo kolačiće za praćenje bez tvoje saglasnosti.</p>
+${trackingOn ? TRACKING_POLICY : ""}
 <h2>Tvoja prava</h2>
 <p>Možeš zatražiti uvid, ispravku ili brisanje svojih podataka, osim onih koje moramo čuvati po zakonu.</p>
 ${contactLine}`,
